@@ -1,9 +1,0 @@
-node_modules
-dist
-versao-pronta
-.env
-.env.*
-!.env.example
-test-results
-playwright-report
-testes/supabase-local/chaves.json
