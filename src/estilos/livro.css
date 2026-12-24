@@ -1,0 +1,93 @@
+/* ───── mesa, câmera e o objeto caderno (medidas: página de 600 × 800) ───── */
+.palco { position: relative; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.camera { position: absolute; top: 0; left: 0; width: 1200px; height: 800px; transform-origin: 0 0; transition: transform .8s cubic-bezier(.5, .05, .2, 1); }
+/* Ao abrir o painel a câmera segue de perto, sem atrasar quem está editando. */
+.camera.ligeira { transition-duration: .12s; transition-timing-function: linear; }
+.livro { position: absolute; inset: 0; perspective: 2800px; perspective-origin: 50% 42%; }
+
+.capa-fundo {
+  position: absolute; inset: -16px -18px; border-radius: 14px;
+  background: linear-gradient(90deg, #0000 48.6%, #0006 49.4%, #fff1 50%, #0006 50.6%, #0000 51.4%), var(--tecido) center / 700px, var(--capa);
+  background-blend-mode: normal, multiply, normal;
+  box-shadow: inset 0 0 0 1px #0003, inset 0 2px 3px #fff3, 0 3px 4px #0006, 0 22px 34px #1a0b06a8, 0 50px 90px #1a0b0688;
+}
+.miolo { position: absolute; top: 2px; bottom: 1px; width: 300px; border-radius: 4px; background: repeating-linear-gradient(90deg, #fdf5e6 0 1px, #cdb596 1px 2px); box-shadow: 0 2px 5px #0005; }
+.miolo-e { left: calc(0px - var(--grossura-e, 3px)); }
+.miolo-d { right: calc(0px - var(--grossura-d, 3px)); }
+
+.pagina { position: absolute; top: 0; left: 0; width: 600px; height: 800px; }
+.pagina.direita { left: 600px; }
+.pagina-papel, .pagina-itens, .pagina-fundo { position: absolute; inset: 0; border-radius: 5px; }
+.pagina-fundo { width: 100%; height: 100%; object-fit: cover; }
+.pagina-itens { overflow: hidden; }
+.pagina-numero { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font: 19px var(--letra); opacity: .5; pointer-events: none; }
+.pagina.vazia { opacity: 0; pointer-events: none; }
+/* curvatura do papel perto da costura */
+.pagina::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 5px; }
+.pagina.esquerda::after { background: linear-gradient(270deg, #4a26183d, #6b40280f 5%, #fff3 11%, #6b402808 22%, #0000 60%, #6b402812); box-shadow: inset 1px 0 0 #fff6; }
+.pagina.direita::after { background: linear-gradient(90deg, #4a26184d, #6b402814 5%, #fff3 11%, #6b402808 22%, #0000 60%, #6b402812); box-shadow: inset -1px 0 0 #fff6; }
+.pagina.recebendo .pagina-papel { box-shadow: inset 0 0 0 4px var(--rosa); }
+.pagina.arrastando { z-index: 4; }
+.pagina.arrastando .pagina-itens { overflow: visible; }
+.pagina:has(> .selecao) { z-index: 3; }
+.livro-aberto .livro > .pagina.ativa .pagina-numero { opacity: .95; color: var(--vinho); }
+.livro-aberto .livro > .pagina.ativa .pagina-numero::before { content: "~ "; }
+.livro-aberto .livro > .pagina.ativa .pagina-numero::after { content: " ~"; }
+
+/* costura aparente no meio */
+.lombada { position: absolute; z-index: 5; left: 599px; top: 0; bottom: 0; width: 2px; pointer-events: none; background: linear-gradient(#0000 6%, #0003 6% 94%, #0000 94%); }
+.lombada::after { content: ""; position: absolute; inset: 8% 0; width: 2px; background: repeating-linear-gradient(#f2dfc2 0 22px, #0000 22px 46px); opacity: .75; }
+
+/* cantos que se puxam para virar */
+.canto { position: absolute; z-index: 6; bottom: 0; width: 74px; height: 74px; cursor: grab; touch-action: none; }
+.canto-e { left: 0; } .canto-d { right: 0; }
+.canto::before { content: ""; position: absolute; bottom: 0; width: 0; height: 0; transition: width .25s, height .25s; background: linear-gradient(135deg, #fffaf0 44%, #d9c2a1 50%, #0003 52%, #0000 70%); box-shadow: -3px -3px 7px #5a30203d; border-radius: 5px 0 0; }
+.canto-d::before { right: 0; }
+.canto-e::before { left: 0; transform: scaleX(-1); }
+.canto:hover::before { width: 46px; height: 46px; }
+@media (hover: none) { .canto::before { width: 26px; height: 26px; } }
+.virando .canto, .fechado .canto { display: none; }
+.pagina:has(> .selecao) ~ .canto { pointer-events: none; opacity: 0; }
+
+/* ───── folha virando ───── */
+.virando .pagina { pointer-events: none; }
+.virando .lombada { opacity: 0; }
+.folha { position: absolute; inset: 0; z-index: 8; transform-style: preserve-3d; pointer-events: none; }
+.tira { position: absolute; top: 0; height: 800px; transform-origin: 0 50%; transform-style: preserve-3d; }
+.face { position: absolute; top: 0; left: 0; height: 800px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.verso { transform: rotateY(180deg); }
+.face .pagina { top: 0; opacity: 1; }
+.luz { position: absolute; inset: 0; }
+.sombra-projetada { position: absolute; top: 0; width: 600px; height: 800px; z-index: 7; pointer-events: none; opacity: 0; }
+.sombra-projetada.direita { left: 600px; transform-origin: 0 50%; background: linear-gradient(90deg, #3a1c105e, #3a1c104a 70%, #3a1c1000); }
+.sombra-projetada.esquerda { left: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, #3a1c105e, #3a1c104a 70%, #3a1c1000); }
+
+/* ───── capa ───── */
+.fechado .esquerda, .fechado .miolo-e, .abrindo .esquerda, .abrindo .miolo-e, .fechado .lombada { visibility: hidden; }
+.fechado .capa-fundo, .abrindo .capa-fundo { left: 596px; border-radius: 4px 14px 14px 4px; background: var(--tecido) center / 700px, var(--capa); background-blend-mode: multiply, normal; }
+.capa-tampa { position: absolute; z-index: 9; left: 600px; top: -16px; width: 618px; height: 832px; transform-origin: 0 50%; transform-style: preserve-3d; }
+.capa-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--tecido) center / 700px, var(--capa); background-blend-mode: multiply, normal; border-radius: 4px 14px 14px 4px; }
+.capa-frente { cursor: pointer; box-shadow: inset 0 1px 2px #fff5, inset -2px -2px 5px #0005, 0 0 0 1px #0002; }
+.capa-dentro { transform: rotateY(180deg); border-radius: 14px 4px 4px 14px; }
+.capa-pagina { position: absolute; left: 18px; top: 16px; width: 600px; height: 800px; }
+.capa-tampa .luz { background: linear-gradient(90deg, #2a0f0899, #2a0f08cc); border-radius: inherit; opacity: 0; pointer-events: none; }
+.capa-lombada { position: absolute; inset: 0 auto 0 0; width: 62px; border-radius: 4px 0 0 4px; background: linear-gradient(90deg, #0005, #fff2 22%, #0001 60%, #0005 94%, #fff2); }
+.capa-costura { position: absolute; inset: 20px 20px 20px 80px; border: 2.5px dashed #f3dfc2a6; border-radius: 9px; }
+.capa-etiqueta { position: absolute; left: 136px; right: 76px; top: 236px; min-height: 236px; padding: 48px 26px 34px; display: grid; justify-items: center; align-content: center; gap: 8px; text-align: center; transform: rotate(-1.6deg); background: var(--papel) center / cover; box-shadow: 0 1px 2px #0005, 0 9px 18px #2a0f0866; border-radius: 2px; }
+.capa-etiqueta::before { content: ""; position: absolute; inset: 11px; border: 1.5px solid var(--rosa-antigo); outline: 1px solid var(--rosa-antigo); outline-offset: -5px; opacity: .65; }
+.capa-etiqueta strong { font: 400 62px/1.02 "Dancing Script", cursive; color: var(--vinho); overflow-wrap: anywhere; }
+.capa-etiqueta span { font: 27px/1.1 var(--letra); opacity: .85; overflow-wrap: anywhere; }
+.etiqueta-fita { position: absolute; top: -16px; left: calc(50% - 66px); width: 132px; height: 33px; transform: rotate(-3deg); }
+.etiqueta-coracao { position: absolute; right: -24px; bottom: -28px; width: 74px; transform: rotate(14deg); }
+.capa-ramo { position: absolute; width: 230px; opacity: .8; }
+.ramo-a { right: 40px; top: 52px; transform: rotate(-8deg); }
+.ramo-b { left: 100px; bottom: 58px; transform: rotate(172deg); }
+.capa-convite { position: absolute; left: 80px; right: 20px; bottom: 40px; margin: 0; text-align: center; font: 27px var(--letra); color: #f8e7ce; animation: respirar 2.6s ease-in-out infinite; }
+@keyframes respirar { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .camera, .canto::before { transition: none; } .capa-convite { animation: none; } }
+
+/* capa com imagem (a do caderno de papel) */
+.capa-imagem { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.com-imagem .capa-lombada { width: 26px; background: linear-gradient(90deg, #0003, #fff3 30%, #0000 70%, #0003); }
+.com-imagem :is(.capa-costura, .capa-ramo, .capa-etiqueta) { display: none; }
+.com-imagem .capa-convite { left: 50%; right: auto; bottom: 34px; transform: translateX(-50%); padding: 3px 20px 6px; border-radius: 18px; background: #fffaf0e6; color: var(--vinho); box-shadow: 0 2px 6px #0004; }
