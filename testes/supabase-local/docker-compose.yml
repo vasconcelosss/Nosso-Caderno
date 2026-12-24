@@ -1,0 +1,57 @@
+# Supabase de teste, só nesta máquina. As senhas abaixo são de mentira e valem
+# apenas para estes contêineres — não têm relação com o projeto real.
+name: caderno-teste
+services:
+  db:
+    image: supabase/postgres:15.8.1.085
+    network_mode: host
+    environment: { POSTGRES_PASSWORD: teste, POSTGRES_HOST: /var/run/postgresql, PGPORT: 54322, POSTGRES_PORT: 54322, JWT_SECRET: "${JWT_SECRET}", JWT_EXP: 3600 }
+    command: [postgres, -c, config_file=/etc/postgresql/postgresql.conf, -c, log_min_messages=fatal, -p, "54322"]
+  auth:
+    image: supabase/gotrue:v2.180.0
+    network_mode: host
+    environment:
+      GOTRUE_API_HOST: 127.0.0.1
+      GOTRUE_API_PORT: 54399
+      API_EXTERNAL_URL: http://127.0.0.1:54321
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:teste@127.0.0.1:54322/postgres
+      GOTRUE_SITE_URL: http://127.0.0.1:8000
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: "${JWT_SECRET}"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+  rest:
+    image: postgrest/postgrest:v13.0.7
+    network_mode: host
+    environment:
+      PGRST_SERVER_HOST: 127.0.0.1
+      PGRST_SERVER_PORT: 54398
+      PGRST_DB_URI: postgres://authenticator:teste@127.0.0.1:54322/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: "${JWT_SECRET}"
+  storage:
+    image: supabase/storage-api:v1.28.0
+    network_mode: host
+    environment:
+      SERVER_HOST: 127.0.0.1
+      SERVER_PORT: 54397
+      SERVER_ADMIN_PORT: 54396
+      ANON_KEY: "${ANON_KEY}"
+      SERVICE_KEY: "${SERVICE_KEY}"
+      POSTGREST_URL: http://127.0.0.1:54398
+      PGRST_JWT_SECRET: "${JWT_SECRET}"
+      AUTH_JWT_SECRET: "${JWT_SECRET}"
+      DATABASE_URL: postgres://supabase_storage_admin:teste@127.0.0.1:54322/postgres
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: teste
+      REGION: local
+      GLOBAL_S3_BUCKET: teste
+      ENABLE_IMAGE_TRANSFORMATION: "false"
